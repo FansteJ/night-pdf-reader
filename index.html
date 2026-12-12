@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Night PDF Reader</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="soft" data-images="original">
+  <div id="top">
+    <header id="toolbar">
+      <label class="button">
+        Open PDF
+        <input type="file" id="file-input" accept="application/pdf" multiple hidden>
+      </label>
+      <button id="merge-button" title="Merge PDFs and images into one PDF">Create PDF</button>
+      <button id="fullscreen" title="Fullscreen (F)">⛶</button>
+      <span class="spacer"></span>
+
+      <div class="group">
+        <input id="search" type="search" placeholder="Search (Ctrl+F)">
+        <button id="search-prev" title="Previous (Shift+Enter)">↑</button>
+        <button id="search-next" title="Next (Enter)">↓</button>
+        <span id="search-info"></span>
+      </div>
+
+      <select id="view-mode" title="How to show multiple PDFs">
+        <option value="tabs">Separate tabs</option>
+        <option value="single">All in one</option>
+      </select>
+
+      <div class="group">
+        <button id="zoom-out" title="Zoom out (-)">−</button>
+        <span id="zoom-label">100%</span>
+        <button id="zoom-in" title="Zoom in (+)">+</button>
+      </div>
+
+      <div class="group">
+        <input id="page-number" type="number" min="1" value="1">
+        <span>/ <span id="page-count">0</span></span>
+      </div>
+
+      <select id="theme" title="Page theme">
+        <option value="light">Light (original)</option>
+        <option value="dark">Dark</option>
+        <option value="soft">Soft dark</option>
+        <option value="sepia">Sepia</option>
+        <option value="dark-sepia">Dark sepia</option>
+      </select>
+
+      <label class="button" title="Keep photos in their original colors">
+        <input type="checkbox" id="keep-images"> Original images
+      </label>
+    </header>
+    <nav id="tabs" hidden></nav>
+  </div>
+
+  <main id="pages">
+    <p id="message">Open a PDF or drop it here (multiple files work too).</p>
+  </main>
+
+  <dialog id="merge-dialog">
+    <h2>Create a PDF</h2>
+    <p class="hint">Add PDFs and images, then drag them into the order you want.</p>
+    <ol id="merge-list"></ol>
+    <p id="merge-empty" class="hint">No files yet.</p>
+
+    <div class="row">
+      <label class="button">
+        Add files
+        <input type="file" id="merge-input" accept="application/pdf,image/*" multiple hidden>
+      </label>
+      <button id="merge-add-open">Add open PDFs</button>
+    </div>
+
+    <label class="field">
+      File name
+      <input id="merge-name" value="merged.pdf">
+    </label>
+    <label class="field">
+      <input type="checkbox" id="merge-a4" checked> Put images on A4 pages
+    </label>
+    <label class="field">
+      <input type="checkbox" id="merge-open" checked> Open the new PDF here
+    </label>
+
+    <div class="row end">
+      <span id="merge-status"></span>
+      <button id="merge-cancel">Close</button>
+      <button id="merge-create" class="primary">Create PDF</button>
+    </div>
+  </dialog>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="app.js"></script>
+  <script src="merge.js"></script>
+</body>
+</html>

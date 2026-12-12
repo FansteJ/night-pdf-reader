@@ -11,6 +11,7 @@ Everything runs in your browser. Your PDFs are never uploaded anywhere.
 - **Dark themes**: Dark, Soft dark (default, not pure black and white), Sepia, Dark sepia, or the original look
 - **Original images**: photos and pictures stay in their real colors while the page around them is dark. Scanned pages are darkened as a whole
 - **Multiple PDFs**: open several files at once, each in its own tab or all in one long view
+- **Contents sidebar**: the chapters of the PDF, with the one you are reading marked
 - **Select and copy text**
 - **Search** (Ctrl+F): ignores case and accents, so `cevapi` also finds `Ćevapi`
 - **Create PDF**: merge PDFs and images (JPG, PNG, WebP, ...) into one PDF, in any order
@@ -26,6 +27,7 @@ Everything runs in your browser. Your PDFs are never uploaded anywhere.
 | Esc | Clear search |
 | + / − or Ctrl+wheel | Zoom in / out |
 | Ctrl+0 | Fit page to window width |
+| C | Show / hide contents |
 | F | Fullscreen |
 
 ## Running locally

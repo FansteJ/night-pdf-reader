@@ -9,6 +9,7 @@
 <body data-theme="soft" data-images="original">
   <div id="top">
     <header id="toolbar">
+      <button id="outline-button" title="Contents (C)">☰</button>
       <label class="button">
         Open PDF
         <input type="file" id="file-input" accept="application/pdf" multiple hidden>
@@ -55,6 +56,11 @@
     <nav id="tabs" hidden></nav>
   </div>
 
+  <aside id="sidebar" hidden>
+    <p id="outline-empty" class="hint"></p>
+    <div id="outline"></div>
+  </aside>
+
   <main id="pages">
     <p id="message">Open a PDF or drop it here (multiple files work too).</p>
   </main>
@@ -94,5 +100,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="app.js"></script>
   <script src="merge.js"></script>
+  <script src="outline.js"></script>
 </body>
 </html>

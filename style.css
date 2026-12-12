@@ -117,7 +117,9 @@ button:hover, .button:hover {
 #pages {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  /* "safe": a page wider than the window sticks out only to the right,
+     so its left edge never hides under the sidebar or off screen */
+  align-items: safe center;
   gap: 16px;
   padding: 16px;
   min-height: calc(100vh - 50px);
@@ -162,6 +164,77 @@ body.dragging #pages {
 .image-overlay {
   position: absolute;
   display: none;
+}
+
+/* contents sidebar */
+#sidebar {
+  position: fixed;
+  top: var(--top-height, 100px);
+  bottom: 0;
+  left: 0;
+  z-index: 5;
+  width: 280px;
+  max-width: 85vw;
+  overflow-y: auto;
+  padding: 10px 6px;
+  background: var(--bar);
+  border-right: 1px solid var(--border);
+}
+
+#sidebar[hidden] {
+  display: none;
+}
+
+/* on wide screens the pages move aside, on narrow ones the sidebar covers them */
+@media (min-width: 900px) {
+  body.sidebar-open #pages {
+    margin-left: 280px;
+  }
+}
+
+#outline ul {
+  margin: 0;
+  padding-left: 14px;
+  list-style: none;
+}
+
+#outline > ul {
+  padding-left: 0;
+}
+
+.outline-row {
+  display: flex;
+  align-items: center;
+}
+
+.outline-toggle {
+  flex: none;
+  width: 22px;
+  padding: 2px 0;
+  border: none;
+  background: none;
+  opacity: 0.6;
+}
+
+.outline-toggle.empty {
+  visibility: hidden;
+}
+
+.outline-link {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 6px;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.outline-link.current {
+  background: #2f3b5c;
 }
 
 /* merge dialog */
@@ -269,9 +342,14 @@ button:disabled {
 
 /* invisible text over the page, so it can be selected and copied.
    pdf.js positions the spans, these rules are based on its own viewer css */
+/* the colors inside are solid and the whole layer is see-through.
+   that way overlapping text (like z + caron for "ž" in LaTeX PDFs)
+   doesn't show as a darker spot when selected */
 .text-layer {
   position: absolute;
+  z-index: 1;
   inset: 0;
+  opacity: 0.4;
   overflow: hidden;
   line-height: 1;
   text-align: initial;
@@ -294,18 +372,35 @@ button:disabled {
 }
 
 .text-layer ::selection {
-  background: rgba(80, 140, 255, 0.35);
+  background: rgb(80, 140, 255);
+}
+
+/* line breaks have no visible text, so they shouldn't show as selected */
+.text-layer br::selection {
+  background: transparent;
+}
+
+/* invisible block under the text. while selecting it covers the page below
+   the mouse (app.js sets its top), so the selection doesn't jump to the end
+   when the mouse is between lines */
+.text-layer .end-of-content {
+  display: block;
+  position: absolute;
+  inset: 100% 0 0;
+  z-index: -1;
+  cursor: default;
+  user-select: none;
 }
 
 /* search results */
 .text-layer mark {
   color: transparent;
-  background: rgba(255, 200, 0, 0.45);
+  background: rgb(255, 200, 0);
   border-radius: 2px;
 }
 
 .text-layer mark.selected {
-  background: rgba(255, 110, 0, 0.75);
+  background: rgb(255, 70, 0);
 }
 
 /* each theme only sets its filter */

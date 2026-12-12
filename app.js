@@ -194,6 +194,7 @@ function drawTabs() {
   tabBar.hidden = docs.length === 0;
   const doc = docs[active];
   document.title = doc ? doc.name + ' – Night PDF Reader' : 'Night PDF Reader';
+  updateOutline(); // from outline.js
 }
 
 function selectDoc(i) {
@@ -294,8 +295,22 @@ async function renderTextLayer(p) {
     viewport: vp,
     textDivs: spans,
   }).promise;
+
+  const end = document.createElement('div');
+  end.className = 'end-of-content';
+  div.append(end);
+
+  // while selecting, the block starts where the mouse was pressed
+  div.addEventListener('mousedown', (e) => {
+    const box = div.getBoundingClientRect();
+    end.style.top = Math.max(0, ((e.clientY - box.top) / box.height) * 100) + '%';
+  });
   return { div, spans };
 }
+
+document.addEventListener('mouseup', () => {
+  document.querySelectorAll('.end-of-content').forEach((end) => (end.style.top = ''));
+});
 
 // ---------- original images ----------
 
@@ -643,6 +658,7 @@ window.addEventListener('scroll', () => {
     active = i;
     drawTabs();
   }
+  highlightOutline(); // from outline.js
 
   clearTimeout(positionTimer);
   positionTimer = setTimeout(savePosition, 500); // save when scrolling stops

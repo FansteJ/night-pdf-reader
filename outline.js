@@ -1,6 +1,6 @@
 // Contents sidebar with the chapters (outline / bookmarks) of the PDFs on screen.
 // With several PDFs in "all in one" mode, every file is an entry with its chapters inside.
-// Uses docs, active, pages, zoom, topBar, allInOne(), currentPage() from app.js.
+// Uses docs, active, pages, zoom, topBar, allInOne(), topPage() from app.js.
 
 const sidebar = document.getElementById('sidebar');
 const outlineEl = document.getElementById('outline');
@@ -143,10 +143,10 @@ function goToItem(item) {
   if (window.innerWidth < 900) toggleOutline(false);
 }
 
-// marks the chapter the user is reading: the last one starting on or before the current page
+// marks the chapter the user is reading: the last one starting on or before the top page
 function highlightOutline() {
   if (sidebar.hidden || outlineItems.length === 0) return;
-  const index = currentPage() - 1;
+  const index = topPage() - 1;
 
   let current = null;
   for (const item of outlineItems) {

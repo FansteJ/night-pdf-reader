@@ -19,7 +19,7 @@ const themeSelect = document.getElementById('theme');
 const modeSelect = document.getElementById('view-mode');
 const keepImages = document.getElementById('keep-images');
 
-const docs = [];  // { name, file, key, pdf, pages, position, title }
+const docs = [];  // { name, file, key, pdf, pages, position, offset, scrollX, title }
 let active = 0;   // index of the active document
 let pages = [];   // pages currently on screen: { div, page, doc, images, rendered, task }
 let zoom = 1;
@@ -87,9 +87,11 @@ async function loadPdf(file) {
   title.textContent = file.name;
 
   const key = `position:${file.name}:${file.size}`;
-  const saved = Number(localStorage.getItem(key)) || 1;
-  const position = Math.min(saved, pdf.numPages);
-  const doc = { name: file.name, file, key, pdf, pages: [], position, title };
+  // stored as "page:offset", null offset means the start of the page
+  const [savedPage, savedOffset] = (localStorage.getItem(key) || '1').split(':');
+  const position = Math.min(Number(savedPage) || 1, pdf.numPages);
+  const offset = savedOffset === undefined ? null : Number(savedOffset);
+  const doc = { name: file.name, file, key, pdf, pages: [], position, offset, scrollX: 0, title };
   for (let i = 1; i <= pdf.numPages; i++) {
     const div = document.createElement('div');
     div.className = 'page';
@@ -159,8 +161,9 @@ function show() {
 
   // go back to where the user was in the active document
   const doc = docs[active];
-  if (doc) doc.pages[doc.position - 1].div.scrollIntoView({ block: 'start' });
+  if (doc) restorePosition(doc);
   else window.scrollTo(0, 0);
+  pageNumber.value = Math.max(1, currentPage());
 
   pages.forEach((p) => observer.observe(p.div));
 
@@ -223,9 +226,25 @@ function closeDoc(i) {
 function savePosition() {
   const p = pages[currentPage() - 1];
   if (!p) return;
+  const box = p.div.getBoundingClientRect();
   p.doc.position = p.doc.pages.indexOf(p) + 1;
-  localStorage.setItem(p.doc.key, p.doc.position);
+  // which part of the page is right under the toolbar: 0 is its top, 1 its bottom,
+  // below 0 when the page starts lower on the screen. a fraction works at any zoom
+  p.doc.offset = (topBar.offsetHeight - box.top) / box.height;
+  p.doc.scrollX = window.scrollX;
+  localStorage.setItem(p.doc.key, `${p.doc.position}:${p.doc.offset.toFixed(4)}`);
   active = docs.indexOf(p.doc);
+}
+
+function restorePosition(doc) {
+  const div = doc.pages[doc.position - 1].div;
+  if (doc.offset === null) {
+    div.scrollIntoView({ block: 'start' });
+    return;
+  }
+  const box = div.getBoundingClientRect();
+  const y = window.scrollY + box.top + doc.offset * box.height - topBar.offsetHeight;
+  window.scrollTo(doc.scrollX, y);
 }
 
 // ---------- rendering ----------
@@ -546,9 +565,9 @@ let zoomTimer;
 function setZoom(value) {
   if (pages.length === 0) return;
 
-  // remember how far down the current page we are, to stay there after resizing
+  // remember how far down the top page we are, to stay there after resizing
   const top = topBar.offsetHeight;
-  const p = pages[currentPage() - 1];
+  const p = pages[topPage() - 1];
   const before = p.div.getBoundingClientRect();
   const fraction = (top - before.top) / before.height;
 
@@ -636,7 +655,29 @@ new ResizeObserver(() => {
   document.documentElement.style.setProperty('--top-height', topBar.offsetHeight + 'px');
 }).observe(topBar);
 
+// the page the user is looking at: the one that is the most visible.
+// a page counts as fully visible when all of it is on screen or it fills the screen
 function currentPage() {
+  const top = topBar.offsetHeight;
+  const screen = window.innerHeight - top;
+  let best = 0;
+  let bestShare = 0;
+  for (let i = 0; i < pages.length; i++) {
+    const box = pages[i].div.getBoundingClientRect();
+    if (box.top >= window.innerHeight) break;
+    const visible = Math.min(box.bottom, window.innerHeight) - Math.max(box.top, top);
+    const share = visible / Math.min(box.height, screen);
+    // the first one wins when several small pages are fully visible
+    if (share > bestShare + 0.01) {
+      best = i;
+      bestShare = share;
+    }
+  }
+  return pages.length === 0 ? 0 : best + 1;
+}
+
+// the page right under the toolbar, even if only its bottom is visible
+function topPage() {
   const top = topBar.offsetHeight;
   const i = pages.findIndex((p) => p.div.getBoundingClientRect().bottom > top + 20);
   return i === -1 ? pages.length : i + 1;
